@@ -219,6 +219,11 @@ class ProhibitedPropertyService {
                           ? new EcSearchError("The IGRS portal did not respond in time.", StatusCodes.GATEWAY_TIMEOUT)
                           : new EcSearchError("Could not reach the IGRS portal.", StatusCodes.BAD_GATEWAY, {
                                 cause: error instanceof Error ? error.message : String(error),
+                                // undici hides the real reason (ECONNRESET, ETIMEDOUT, ...) in error.cause
+                                detail:
+                                    error instanceof Error && error.cause instanceof Error
+                                        ? `${(error.cause as NodeJS.ErrnoException).code ?? ""} ${error.cause.message}`.trim()
+                                        : undefined,
                             });
 
                 if (!ppError.retryable) throw ppError;
