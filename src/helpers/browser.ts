@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import type { Browser } from "playwright";
+import { chromiumHostArgs } from "./hostOverrides.js";
 
 /** HEADLESS=false opens a real Chromium window so you can watch the scraper work. */
 export function isHeadless(): boolean {
@@ -12,7 +13,7 @@ let browserPromise: Promise<Browser> | null = null;
 export function getBrowser(): Promise<Browser> {
     if (!browserPromise) {
         browserPromise = chromium
-            .launch({ headless: true })
+            .launch({ headless: true, args: chromiumHostArgs() })
             .then((browser) => {
                 browser.on("disconnected", () => {
                     browserPromise = null;
@@ -35,6 +36,7 @@ export function getBrowser(): Promise<Browser> {
 export function launchVisibleBrowser(): Promise<Browser> {
     return chromium.launch({
         headless: false,
+        args: chromiumHostArgs(),
         slowMo: Number(process.env.SLOW_MO ?? 150),
     });
 }

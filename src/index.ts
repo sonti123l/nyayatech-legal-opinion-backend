@@ -4,8 +4,11 @@ import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { closeBrowser } from './helpers/browser.js';
+import { installHostOverrides } from './helpers/hostOverrides.js';
 import { scrappingRouter } from './routes/scrappingRouter.js';
 import { ecSessionStore } from './services/ecSessionStore.js';
+
+installHostOverrides();
 
 const app = new Hono();
 
