@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: .
+    restart: unless-stopped
+    init: true          # reaps leftover Chromium processes
+    shm_size: 1gb       # Chromium crashes with Docker's default 64MB /dev/shm
+    env_file: .env
+    volumes:
+      - pdfs:/app/storage
+
+  caddy:                # HTTPS in front of the backend, certificates handled automatically
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+
+volumes:
+  pdfs:
+  caddy_data:
+  caddy_config:
